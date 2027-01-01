@@ -23,3 +23,59 @@ button {
   padding: 10px 14px;
   font-size: 15px;
 }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  background: #1c1f26;
+  border: 1px solid #3a4150;
+  border-radius: 12px;
+  padding: 20px 24px;
+  width: min(420px, 90vw);
+  text-align: center;
+}
+
+.modal h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.modal p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+#tut-dots {
+  margin-bottom: 14px;
+}
+
+#tut-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: #555;
+}
+
+#tut-dots span.active {
+  background: #fa0;
+}

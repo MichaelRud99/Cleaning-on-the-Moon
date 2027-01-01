@@ -10,8 +10,22 @@
   <div id="hud"></div>
   <canvas id="c" width="800" height="480"></canvas>
   <button id="sell">Продать груз</button>
+  <button id="help">?</button>
   <div id="shop"></div>
   <button id="reset">Сброс</button>
+
+  <div id="tutorial" class="overlay">
+    <div class="modal">
+      <h2 id="tut-title"></h2>
+      <p id="tut-text"></p>
+      <div id="tut-dots"></div>
+      <div class="modal-buttons">
+        <button id="tut-skip">Пропустить</button>
+        <button id="tut-next">Далее</button>
+      </div>
+    </div>
+  </div>
+
   <script src="dist/main.js"></script>
 </body>
 </html>

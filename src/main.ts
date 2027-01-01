@@ -3,6 +3,7 @@ const H = 24;
 const CELL = 20;
 const MAXDUST = 5;
 const PRICE = 2;
+const TUTORIAL_KEY = 'ms_tutorial';
 
 type UpgradeId = 'radius' | 'power' | 'cap' | 'bots';
 
@@ -34,6 +35,11 @@ interface Point {
   y: number;
 }
 
+interface TutorialStep {
+  title: string;
+  text: string;
+}
+
 const UPG: Record<UpgradeId, Upgrade> = {
   radius: { name: 'Радиус щётки', base: 20, k: 1.5, max: 8 },
   power: { name: 'Сила уборки', base: 15, k: 1.4 },
@@ -41,10 +47,36 @@ const UPG: Record<UpgradeId, Upgrade> = {
   bots: { name: 'Бот-уборщик', base: 100, k: 1.25 },
 };
 
+const STEPS: TutorialStep[] = [
+  {
+    title: 'Добро пожаловать на Луну',
+    text: 'Луна покрыта пылью, а бюджета хватило только на одну щётку. Твоя задача: убрать всё и построить уборочный бизнес.',
+  },
+  {
+    title: '1. Подметай',
+    text: 'Води мышью или пальцем по карте с зажатой кнопкой. Чем светлее клетка, тем больше на ней пыли. Пыль попадает в контейнер.',
+  },
+  {
+    title: '2. Продавай',
+    text: 'Когда контейнер заполнится, нажми «Продать груз». За каждую единицу пыли ты получаешь деньги.',
+  },
+  {
+    title: '3. Улучшай',
+    text: 'Трать деньги на радиус, силу уборки и ёмкость контейнера. Купи бота: он сам убирает пыль и продаёт её. Кнопка «?» снова откроет эту подсказку.',
+  },
+];
+
 const cv = document.getElementById('c') as HTMLCanvasElement;
 const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
 const hud = document.getElementById('hud') as HTMLDivElement;
 const shopEl = document.getElementById('shop') as HTMLDivElement;
+const tutEl = document.getElementById('tutorial') as HTMLDivElement;
+const tutTitle = document.getElementById('tut-title') as HTMLHeadingElement;
+const tutText = document.getElementById('tut-text') as HTMLParagraphElement;
+const tutDots = document.getElementById('tut-dots') as HTMLDivElement;
+const tutNext = document.getElementById('tut-next') as HTMLButtonElement;
+const tutSkip = document.getElementById('tut-skip') as HTMLButtonElement;
+const helpBtn = document.getElementById('help') as HTMLButtonElement;
 
 function fresh(): State {
   return {
@@ -96,6 +128,8 @@ function sweep(cx: number, cy: number, r: number, p: number): void {
 
 let mouse: Point | null = null;
 let down = false;
+let tutorialOpen = false;
+let tutStep = 0;
 
 function pos(e: PointerEvent): Point {
   const b = cv.getBoundingClientRect();
@@ -106,6 +140,7 @@ function pos(e: PointerEvent): Point {
 }
 
 cv.addEventListener('pointerdown', (e: PointerEvent) => {
+  if (tutorialOpen) return;
   e.preventDefault();
   down = true;
   mouse = pos(e);
@@ -128,6 +163,44 @@ cv.addEventListener('pointercancel', stop);
   S = fresh();
   syncBots();
 };
+
+function renderStep(): void {
+  const step = STEPS[tutStep];
+  tutTitle.textContent = step.title;
+  tutText.textContent = step.text;
+  tutNext.textContent = tutStep === STEPS.length - 1 ? 'Играть' : 'Далее';
+  tutDots.innerHTML = '';
+  STEPS.forEach((_, i) => {
+    const dot = document.createElement('span');
+    if (i === tutStep) dot.className = 'active';
+    tutDots.appendChild(dot);
+  });
+}
+
+function showTutorial(): void {
+  tutStep = 0;
+  tutorialOpen = true;
+  down = false;
+  renderStep();
+  tutEl.classList.remove('hidden');
+}
+
+function closeTutorial(): void {
+  tutorialOpen = false;
+  tutEl.classList.add('hidden');
+  localStorage.setItem(TUTORIAL_KEY, '1');
+}
+
+tutNext.onclick = () => {
+  if (tutStep < STEPS.length - 1) {
+    tutStep++;
+    renderStep();
+  } else {
+    closeTutorial();
+  }
+};
+tutSkip.onclick = closeTutorial;
+helpBtn.onclick = showTutorial;
 
 function syncBots(): void {
   while (S.bots.length < S.lv.bots) {
@@ -233,18 +306,20 @@ let saveT = 0;
 function loop(now: number): void {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
-  if (down && mouse) sweep(mouse.x, mouse.y, radius(), power());
-  updBots(dt);
-  for (let i = 0; i < 3; i++) regen();
-  acc += dt;
-  if (acc > 0.25) {
-    buildShop();
-    acc = 0;
-  }
-  saveT += dt;
-  if (saveT > 5) {
-    localStorage.setItem('ms', JSON.stringify(S));
-    saveT = 0;
+  if (!tutorialOpen) {
+    if (down && mouse) sweep(mouse.x, mouse.y, radius(), power());
+    updBots(dt);
+    for (let i = 0; i < 3; i++) regen();
+    acc += dt;
+    if (acc > 0.25) {
+      buildShop();
+      acc = 0;
+    }
+    saveT += dt;
+    if (saveT > 5) {
+      localStorage.setItem('ms', JSON.stringify(S));
+      saveT = 0;
+    }
   }
   draw();
   requestAnimationFrame(loop);
@@ -252,4 +327,5 @@ function loop(now: number): void {
 
 syncBots();
 buildShop();
+if (!localStorage.getItem(TUTORIAL_KEY)) showTutorial();
 requestAnimationFrame(loop);
