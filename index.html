@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Cleaning on the Moon</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div id="hud"></div>
-  <canvas id="c" width="800" height="480"></canvas>
+  <div id="view"></div>
   <button id="sell">Продать груз</button>
   <button id="help">?</button>
   <div id="shop"></div>
   <button id="reset">Сброс</button>
 
-  <div id="tutorial" class="overlay">
+  <div id="tutorial" class="overlay hidden">
     <div class="modal">
       <h2 id="tut-title"></h2>
       <p id="tut-text"></p>
@@ -26,6 +26,6 @@
     </div>
   </div>
 
-  <script src="dist/main.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

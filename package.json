@@ -1,13 +1,19 @@
 {
   "name": "cleaning-on-the-moon",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc --watch",
-    "serve": "npx http-server -c-1 ."
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
   },
   "devDependencies": {
-    "typescript": "^5.4.0"
+    "@types/three": "^0.170.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.4.0"
   }
 }

@@ -1,5 +1,5 @@
 body {
-  background: #111;
+  background: #05070c;
   color: #eee;
   font: 14px sans-serif;
   margin: 10px;
@@ -8,12 +8,15 @@ body {
   -webkit-touch-callout: none;
 }
 
+#view {
+  max-width: 960px;
+}
+
 canvas {
-  background: #222;
   display: block;
   margin: 8px 0;
   width: 100%;
-  max-width: 800px;
+  max-width: 960px;
   height: auto;
   touch-action: none;
 }

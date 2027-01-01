@@ -22,23 +22,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build TypeScript
+      - name: Build (type-check + Vite)
         run: npm run build
-
-      - name: Collect site files
-        run: |
-          mkdir _site
-          cp index.html style.css _site/
-          cp -r dist _site/dist
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
   deploy:
     needs: build
