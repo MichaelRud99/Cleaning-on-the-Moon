@@ -149,11 +149,11 @@ cv.addEventListener('pointerdown', (e: PointerEvent) => {
 cv.addEventListener('pointermove', (e: PointerEvent) => {
   mouse = pos(e);
 });
-const stop = (): void => {
+const stopSweep = (): void => {
   down = false;
 };
-cv.addEventListener('pointerup', stop);
-cv.addEventListener('pointercancel', stop);
+cv.addEventListener('pointerup', stopSweep);
+cv.addEventListener('pointercancel', stopSweep);
 
 (document.getElementById('sell') as HTMLButtonElement).onclick = () => {
   S.money += S.load * PRICE;
