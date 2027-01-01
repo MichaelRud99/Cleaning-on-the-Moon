@@ -28,7 +28,7 @@ export interface State {
 interface Saved {
   money: number;
   load: number;
-  lv: Record<UpgradeId, number>;
+  lv: Partial<Record<UpgradeId, number>>;
   hero: Hero;
   introDone: boolean;
   dust: string;
@@ -99,10 +99,17 @@ export function loadState(): State {
       if (dust.length === N * N && v.lv && v.hero) {
         let rem = 0;
         for (let i = 0; i < dust.length; i++) rem += dust[i];
+        const lv: Record<UpgradeId, number> = {
+          radius: v.lv.radius ?? 0,
+          power: v.lv.power ?? 0,
+          cap: v.lv.cap ?? 0,
+          speed: v.lv.speed ?? 0,
+          bots: v.lv.bots ?? 0,
+        };
         return {
           money: v.money,
           load: v.load,
-          lv: { radius: 0, power: 0, cap: 0, speed: 0, bots: 0, ...v.lv },
+          lv,
           dust,
           remaining: rem,
           total: TOTAL,
