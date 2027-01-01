@@ -1,5 +1,5 @@
-import { UPG, UpgradeId, PRICE, TUTORIAL_KEY } from './game/config';
-import { game, fresh, cap, cost } from './game/state';
+import { UPG, UpgradeId, TUTORIAL_KEY } from './game/config';
+import { game, cap, cost, progress } from './game/state';
 import { syncBots } from './game/sim';
 
 interface TutorialStep {
@@ -10,19 +10,19 @@ interface TutorialStep {
 const STEPS: TutorialStep[] = [
   {
     title: 'Добро пожаловать на Луну',
-    text: 'Луна покрыта пылью, а бюджета хватило только на одну щётку. Твоя задача: убрать всё и построить уборочный бизнес.',
+    text: 'Ты прилунился на шаттле. Вся поверхность вокруг покрыта слоем пыли в 0,5 см, а бюджета хватило только на одну щётку. Твоя задача: очистить всю витрину Луны.',
   },
   {
-    title: '1. Подметай',
-    text: 'Води мышью или пальцем по лунной поверхности с зажатой кнопкой. Чем светлее участок, тем больше на нём пыли. Пыль попадает в контейнер.',
+    title: '1. Ходи',
+    text: 'Управляй героем клавишами WASD или стрелками. На планшете используй джойстик в левом нижнем углу.',
   },
   {
-    title: '2. Продавай',
-    text: 'Когда контейнер заполнится, нажми «Продать груз». За каждую единицу пыли ты получаешь деньги.',
+    title: '2. Подметай',
+    text: 'Удерживай пробел, левую кнопку мыши или кнопку «Подмести» справа. Щётка убирает пыль перед героем, а очищенная поверхность темнеет.',
   },
   {
-    title: '3. Улучшай',
-    text: 'Трать деньги на радиус, силу уборки и ёмкость контейнера. Купи бота: он сам убирает пыль и продаёт её. Кнопка «?» снова откроет эту подсказку.',
+    title: '3. Сдавай груз',
+    text: 'Когда контейнер полон, вернись на жёлтую площадку вокруг шаттла. Пыль продаётся автоматически, а деньги можно потратить на улучшения и дронов-уборщиков. Кнопка «?» снова откроет эту подсказку.',
   },
 ];
 
@@ -39,18 +39,31 @@ const tutDots = byId<HTMLDivElement>('tut-dots');
 const tutNext = byId<HTMLButtonElement>('tut-next');
 const tutSkip = byId<HTMLButtonElement>('tut-skip');
 
-export const ui = { tutorialOpen: false };
+export const ui = { tutorialOpen: false, toastText: '', toastT: 0 };
 let tutStep = 0;
+let shopSig = '';
 
-export function updateHud(): void {
-  const s = game.S;
-  hud.textContent = `Деньги: ${s.money.toFixed(0)} $ | Контейнер: ${s.load.toFixed(0)}/${cap(s)}`;
+export function toast(text: string): void {
+  ui.toastText = text;
+  ui.toastT = 2.5;
 }
 
-export function buildShop(): void {
+export function updateHud(dt: number): void {
+  if (ui.toastT > 0) ui.toastT -= dt;
   const s = game.S;
+  let t = `Деньги: ${s.money.toFixed(0)} $ | Контейнер: ${s.load.toFixed(0)}/${cap(s)} | Очищено: ${(progress(s) * 100).toFixed(1)}%`;
+  if (ui.toastT > 0) t += ` | ${ui.toastText}`;
+  hud.textContent = t;
+}
+
+export function buildShop(force = false): void {
+  const s = game.S;
+  const ids = Object.keys(UPG) as UpgradeId[];
+  const sig = ids.map((id) => `${s.lv[id]}:${s.money >= cost(s, id) ? 1 : 0}`).join('|');
+  if (!force && sig === shopSig) return;
+  shopSig = sig;
   shopEl.innerHTML = '';
-  (Object.keys(UPG) as UpgradeId[]).forEach((id) => {
+  ids.forEach((id) => {
     const u = UPG[id];
     const b = document.createElement('button');
     const maxed = u.max !== undefined && s.lv[id] >= u.max;
@@ -62,6 +75,7 @@ export function buildShop(): void {
         cur.money -= cost(cur, id);
         cur.lv[id]++;
         syncBots(cur);
+        buildShop(true);
       }
     };
     shopEl.appendChild(b);
@@ -94,14 +108,10 @@ function closeTutorial(): void {
   localStorage.setItem(TUTORIAL_KEY, '1');
 }
 
-export function initUi(): void {
-  byId<HTMLButtonElement>('sell').onclick = () => {
-    game.S.money += game.S.load * PRICE;
-    game.S.load = 0;
-  };
+export function initUi(onReset: () => void): void {
   byId<HTMLButtonElement>('reset').onclick = () => {
-    game.S = fresh();
-    syncBots(game.S);
+    onReset();
+    buildShop(true);
   };
   byId<HTMLButtonElement>('help').onclick = showTutorial;
   tutNext.onclick = () => {
