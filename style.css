@@ -1,0 +1,25 @@
+body {
+  background: #111;
+  color: #eee;
+  font: 14px sans-serif;
+  margin: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  background: #222;
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  touch-action: none;
+}
+
+button {
+  margin: 3px;
+  padding: 10px 14px;
+  font-size: 15px;
+}

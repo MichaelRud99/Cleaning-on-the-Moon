@@ -1,0 +1,13 @@
+{
+  "name": "cleaning-on-the-moon",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "serve": "npx http-server -c-1 ."
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

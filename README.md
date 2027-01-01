@@ -1,2 +1,19 @@
-# Cleaning-on-the-Moon
-Browser incremental game prototype: clean the Moon (TypeScript)
+# Cleaning on the Moon
+
+Браузерный прототип инкрементальной игры про уборку Луны: подметаем пыль, продаём, покупаем улучшения и ботов. Управление мышью и пальцем.
+
+## Структура
+
+- `index.html` — разметка
+- `style.css` — стили
+- `src/main.ts` — логика игры на TypeScript
+
+## Запуск
+
+```bash
+npm install
+npm run build
+npm run serve
+```
+
+После сборки откройте `index.html` через локальный сервер. Скрипт подключается из `dist/main.js`.
